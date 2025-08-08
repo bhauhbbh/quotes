@@ -131,80 +131,101 @@ export function QuoteCard({ quote }: QuoteCardProps) {
 
   const getButtonClass = (type: string, hasReacted: boolean) => {
     const baseClass =
-      'flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2'
+      'reaction-button flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 transform hover:scale-105 active:scale-95 shadow-sm'
 
     if (type === 'unfortunate') {
       return hasReacted
-        ? `${baseClass} bg-red-100 text-red-800 border-2 border-red-200 focus:ring-red-500`
-        : `${baseClass} bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-red-50 hover:text-red-700 focus:ring-red-500`
+        ? `${baseClass} bg-gradient-to-r from-red-400 to-orange-400 text-white shadow-lg shadow-red-200 focus:ring-red-500`
+        : `${baseClass} bg-white text-gray-700 border border-gray-200 hover:bg-red-50 hover:text-red-600 hover:border-red-300 focus:ring-red-500`
     } else {
       return hasReacted
-        ? `${baseClass} bg-pink-100 text-pink-800 border-2 border-pink-200 focus:ring-pink-500`
-        : `${baseClass} bg-gray-100 text-gray-700 border-2 border-transparent hover:bg-pink-50 hover:text-pink-700 focus:ring-pink-500`
+        ? `${baseClass} bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-lg shadow-pink-200 focus:ring-pink-500`
+        : `${baseClass} bg-white text-gray-700 border border-gray-200 hover:bg-pink-50 hover:text-pink-600 hover:border-pink-300 focus:ring-pink-500`
     }
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-200">
-      <blockquote className="text-lg md:text-xl font-serif text-gray-900 leading-relaxed mb-4">
-        "{quote.text}"
-      </blockquote>
+    <div className="group relative animate-scale-in">
+      {/* Background gradient */}
+      <div className="absolute -inset-1 bg-gradient-to-r from-purple-300 via-blue-300 to-purple-300 rounded-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-500 blur"></div>
+      
+      {/* Main card */}
+      <div className="relative bg-white/90 backdrop-blur-sm rounded-2xl border border-white/50 p-8 hover:bg-white/95 transition-all duration-300">
+        {/* Quote mark decoration */}
+        <div className="absolute -top-2 -left-2 text-6xl text-purple-200 font-serif leading-none select-none">"</div>
+        
+        {/* Quote text */}
+        <blockquote className="relative z-10 text-xl md:text-2xl font-serif text-gray-800 leading-relaxed mb-6 text-balance">
+          {quote.text}
+        </blockquote>
 
-      <div className="flex flex-col gap-2 mb-6">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <span className="font-medium">{quote.speaker || 'Anonymous'}</span>
-          {quote.year && (
-            <>
-              <span>•</span>
-              <span>{quote.year}</span>
-            </>
+        {/* Quote details */}
+        <div className="flex flex-col gap-3 mb-8">
+          <div className="flex flex-wrap items-center gap-3 text-gray-600">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-gradient-to-r from-purple-400 to-blue-400 rounded-full"></div>
+              <span className="font-semibold text-gray-800">{quote.speaker || 'Anonymous'}</span>
+            </div>
+            
+            {quote.year && (
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">•</span>
+                <span className="text-sm font-medium bg-gray-100 px-2 py-1 rounded-full">{quote.year}</span>
+              </div>
+            )}
+          </div>
+
+          {quote.context && (
+            <p className="text-sm text-gray-500 italic font-medium bg-purple-50/50 px-3 py-2 rounded-lg border-l-2 border-purple-200">
+              {quote.context}
+            </p>
+          )}
+
+          {quote.source_url && (
+            <a
+              href={quote.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700 font-medium transition-colors"
+            >
+              <span>View Source</span>
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
           )}
         </div>
 
-        {quote.context && (
-          <p className="text-sm text-gray-500 italic">{quote.context}</p>
-        )}
-
-        {quote.source_url && (
-          <a
-            href={quote.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-indigo-600 hover:text-indigo-800 underline"
+        {/* Reaction buttons */}
+        <div className="flex gap-4">
+          <button
+            onClick={() => handleReaction('unfortunate')}
+            disabled={loading === 'unfortunate'}
+            className={getButtonClass('unfortunate', userReactions.has('unfortunate'))}
+            aria-label={`Mark as unfortunate (${reactionCounts.unfortunate})`}
           >
-            Source
-          </a>
-        )}
-      </div>
+            {loading === 'unfortunate' ? (
+              <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <span className="text-xl">😬</span>
+            )}
+            <span className="font-semibold">{reactionCounts.unfortunate}</span>
+          </button>
 
-      <div className="flex gap-3">
-        <button
-          onClick={() => handleReaction('unfortunate')}
-          disabled={loading === 'unfortunate'}
-          className={getButtonClass('unfortunate', userReactions.has('unfortunate'))}
-          aria-label={`Mark as unfortunate (${reactionCounts.unfortunate})`}
-        >
-          {loading === 'unfortunate' ? (
-            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <span className="text-lg">😬</span>
-          )}
-          <span className="text-sm font-semibold">{reactionCounts.unfortunate}</span>
-        </button>
-
-        <button
-          onClick={() => handleReaction('heart')}
-          disabled={loading === 'heart'}
-          className={getButtonClass('heart', userReactions.has('heart'))}
-          aria-label={`Like (${reactionCounts.heart})`}
-        >
-          {loading === 'heart' ? (
-            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <span className="text-lg">{userReactions.has('heart') ? '❤️' : '🤍'}</span>
-          )}
-          <span className="text-sm font-semibold">{reactionCounts.heart}</span>
-        </button>
+          <button
+            onClick={() => handleReaction('heart')}
+            disabled={loading === 'heart'}
+            className={getButtonClass('heart', userReactions.has('heart'))}
+            aria-label={`Like (${reactionCounts.heart})`}
+          >
+            {loading === 'heart' ? (
+              <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <span className="text-xl">{userReactions.has('heart') ? '❤️' : '🤍'}</span>
+            )}
+            <span className="font-semibold">{reactionCounts.heart}</span>
+          </button>
+        </div>
       </div>
     </div>
   )

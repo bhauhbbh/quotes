@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import './globals.css'
-
-const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Unfortunate Quotes',
-  description: 'A collection of amusing quotes by public figures',
+  description: 'A collection of amusing and awkward quotes by public figures',
+  keywords: 'quotes, funny quotes, public figures, unfortunate quotes',
+  authors: [{ name: 'Unfortunate Quotes' }],
+  openGraph: {
+    title: 'Unfortunate Quotes',
+    description: 'A collection of amusing and awkward quotes by public figures',
+    type: 'website',
+  },
 }
 
 export default function RootLayout({
@@ -15,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className="scroll-smooth">
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }
